@@ -28,14 +28,16 @@ input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-vis
 <body>
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;position:relative}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pill{--st:#9aa0a6;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:48px;padding:5px 18px;border-radius:999px;border:2px solid var(--st);background:var(--bg);color:var(--ink);line-height:1.25;max-width:min(320px,100%);text-align:left}
 .pill:hover{background:var(--fab)}
 .pn{font-weight:600;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ps{font-size:12px;font-weight:400;color:var(--mut);white-space:nowrap}
-.lp{position:absolute;right:0;top:calc(100% + 8px);z-index:8;width:min(380px,calc(100vw - 32px));background:light-dark(#eef1f4,#22292d);border-radius:26px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.lp{position:absolute;right:0;top:calc(100% + 8px);z-index:8;width:min(380px,calc(100vw - 32px));max-height:min(80vh,760px);overflow:auto;background:light-dark(#eef1f4,#22292d);border-radius:26px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.lp.wide{width:min(560px,calc(100vw - 32px))}
 .lph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--bg);border-radius:20px;padding:16px 12px 16px 18px;margin-bottom:6px;border:2px solid var(--st,transparent)}
 .lpn{font-size:18px;font-weight:600;overflow-wrap:anywhere}.lps{font-size:13px;color:var(--mut);margin-top:2px}
-.lpx{min-height:36px;width:36px;padding:0;border-radius:50%;background:transparent;border:0;color:var(--ink);font-size:22px;line-height:1}
+.lpx{min-height:36px;width:36px;padding:0;border-radius:50%;background:transparent;border:0;color:var(--ink);font-size:22px;line-height:1;flex:none}
 .lpx:hover{background:var(--fab)}
 .lpg{background:var(--bg);border-radius:20px;overflow:hidden;margin-bottom:6px}
 .lpi{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:0;color:var(--ink);font-weight:600;padding:12px 18px;min-height:52px}
@@ -44,6 +46,13 @@ input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-vis
 .lpi small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:2px}
 .lpc{width:100%;margin-bottom:6px;border-radius:20px}
 .lpf{font-size:12px;color:var(--mut);margin:6px 10px 2px}
+.hpb{padding:14px 18px;font-size:14px}
+.hpb h4{margin:0 0 6px;font-size:15px}
+.hpb ol,.hpb ul{margin:0 0 10px;padding-left:20px}.hpb li{margin:2px 0}
+.hpb label{display:block;font-size:13px;color:var(--mut);margin:6px 0 4px}
+.hpb textarea{font:13px/1.45 ui-monospace,Consolas,monospace;min-height:90px;resize:vertical}
+#aiPrompt{min-height:170px;background:var(--fab)}
+.kb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13px}.kb b{font-weight:600;white-space:nowrap}
 .top p{margin:4px 0 0;color:var(--mut)}
 .lib{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;align-items:center}
 .chip{display:flex;align-items:center;gap:8px;background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -108,7 +117,8 @@ td:last-child{text-align:right;font-weight:600;color:var(--cl);padding-left:12px
 <div class="w">
 <header class="top">
 <div><h1>Padrões de matelassê</h1><p>Biblioteca de padrões com medidas, ficha técnica e layout em escala real. Funciona sem internet.</p></div>
-<button id="pill" class="pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="lp"><span class="pn" id="pN">Biblioteca</span><span class="ps" id="pS">Carregando…</span></button>
+<div class="hr"><button id="hp" class="pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="hpP" style="--st:var(--acc)"><span class="pn">Ajuda</span><span class="ps">Dicas e prompt para IA</span></button>
+<button id="pill" class="pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="lp"><span class="pn" id="pN">Biblioteca</span><span class="ps" id="pS">Carregando…</span></button></div>
 <div id="lp" class="lp" hidden role="dialog" aria-label="Biblioteca">
 <div class="lph"><div><div class="lpn" id="lpN"></div><div class="lps" id="lpS"></div></div><button class="lpx" id="lpX" aria-label="Fechar">×</button></div>
 <button id="lpCon" class="lpc" hidden>Conectar ao arquivo</button>
@@ -116,6 +126,24 @@ td:last-child{text-align:right;font-weight:600;color:var(--cl);padding-left:12px
 <div class="lpg"><button class="lpi" id="lexp">Exportar uma cópia<small>Salva um backup da biblioteca</small></button><button class="lpi" id="limp">Juntar padrões de outro arquivo<small>Traz os padrões de um backup ou de uma cópia de conflito do OneDrive para esta biblioteca</small></button></div>
 <p class="lpf" id="lpF"></p>
 <input id="fLib" type="file" accept=".json,application/json" hidden>
+</div>
+<div id="hpP" class="lp wide" hidden role="dialog" aria-label="Ajuda">
+<div class="lph" style="--st:var(--acc)"><div><div class="lpn">Ajuda</div><div class="lps">Como criar padrões e como pedir um padrão pronto a outra IA</div></div><button class="lpx" id="hpX" aria-label="Fechar">×</button></div>
+<div class="lpg hpb"><h4>Criar um padrão com outra IA</h4>
+<ol><li>Escreva abaixo o que você já sabe (opcional) e clique em <b>Copiar prompt</b>.</li><li>Cole o prompt no ChatGPT, Gemini ou Copilot e anexe a foto da amostra, de preferência com régua, ou o desenho de referência.</li><li>Copie a resposta da IA e clique em <b>Colar resposta da IA</b>. O padrão entra na biblioteca.</li></ol>
+<label for="aiExtra">O que você já sabe (opcional)</label><textarea id="aiExtra" placeholder="ex.: nome Milano; hexágonos de 7,4 cm de altura; tecido Misto 300F; largura do tecido 150 cm"></textarea>
+<label for="aiPrompt">Prompt pronto</label><textarea id="aiPrompt" readonly></textarea>
+<div class="btns"><button id="aiCopy">Copiar prompt</button><button id="aiPaste" class="alt">Colar resposta da IA</button></div>
+<p class="note" id="aiMsg"></p></div>
+<div class="lpg hpb"><h4>Dicas</h4><ul>
+<li>Todas as medidas são em cm. O <b>módulo</b> é o pedaço do desenho que se repete; o retângulo tracejado no editor mostra onde ele começa e termina.</li>
+<li>Desenhe as linhas até as bordas do módulo para que elas se encontrem ao repetir. Use a grade e as pontas: elas grudam sozinhas.</li>
+<li>Para padrões com hexágono, quadros ou losango, use <b>Novo padrão › Padrão com medidas</b>: só digitar as medidas.</li>
+<li>Arquivos do CorelDRAW entram por <b>Importar arquivo</b>, exportados antes como SVG ou DXF.</li>
+<li>Faça uma cópia da biblioteca de tempos em tempos (Exportar).</li></ul></div>
+<div class="lpg hpb"><h4>Atalhos do editor</h4><div class="kb">
+<b>V</b><span>Selecionar</span><b>L</b><span>Linha</span><b>C</b><span>Curva</span><b>F</b><span>Formas</span><b>T</b><span>Cortar trecho</span><b>E</b><span>Apagar linha</span><b>H ou espaço</b><span>Mover a vista</span><b>Roda do mouse</b><span>Zoom</span>
+<b>Ctrl+C / Ctrl+V</b><span>Copiar e colar</span><b>Ctrl+D</b><span>Duplicar</span><b>Ctrl+G</b><span>Agrupar (Shift: desagrupar)</span><b>Ctrl+Z</b><span>Desfazer</span><b>Setas</b><span>Empurrar a seleção</span><b>Shift</b><span>Na forma: quadrado ou círculo perfeito</span><b>Esc</b><span>Cancelar o que está desenhando</span></div></div>
 </div>
 </header>
 
@@ -177,7 +205,7 @@ td:last-child{text-align:right;font-weight:600;color:var(--cl);padding-left:12px
 <div id="mEd" class="md" hidden role="dialog" aria-modal="true" aria-labelledby="mEdT"><div class="mdc edc">
 <div class="mdh"><h2 id="mEdT">Editor de desenho</h2><div class="btns" style="margin:0"><button class="alt" id="eCancel">Cancelar</button><button id="eSave">Salvar desenho</button></div></div>
 <div class="tools">
-<button id="t_sel" class="alt" aria-pressed="false" title="Atalho: V">Selecionar</button><button id="t_line" class="alt" aria-pressed="true" title="Atalho: L">Linha</button><button id="t_erase" class="alt" aria-pressed="false" title="Atalho: E">Apagar</button><button id="t_pan" class="alt" aria-pressed="false" title="Atalho: H, ou segure a barra de espaço">Mão</button><button id="t_move" class="alt" aria-pressed="false">Mover foto</button><button id="t_cal" class="alt" aria-pressed="false">Calibrar foto</button>
+<button id="t_sel" class="alt" aria-pressed="false" title="Atalho: V">Selecionar</button><button id="t_line" class="alt" aria-pressed="true" title="Atalho: L">Linha</button><button id="t_curve" class="alt" aria-pressed="false" title="Atalho: C">Curva</button><button id="t_shape" class="alt" aria-pressed="false" title="Atalho: F">Formas</button><select id="shapeSel" aria-label="Forma" style="width:auto"><option value="rect">Retângulo / quadrado</option><option value="tri">Triângulo</option><option value="trir">Triângulo retângulo</option><option value="losg">Losango</option><option value="hex">Hexágono</option><option value="poly">Polígono…</option><option value="ell">Círculo / elipse</option><option value="star">Estrela</option></select><label class="inl" id="shapeNL" for="shapeN" hidden>Lados<input id="shapeN" type="number" min="3" max="24" value="8"></label><button id="t_trim" class="alt" aria-pressed="false" title="Atalho: T">Cortar trecho</button><button id="t_erase" class="alt" aria-pressed="false" title="Atalho: E">Apagar linha</button><button id="t_pan" class="alt" aria-pressed="false" title="Atalho: H, ou segure a barra de espaço">Mão</button><button id="t_move" class="alt" aria-pressed="false">Mover foto</button><button id="t_cal" class="alt" aria-pressed="false">Calibrar foto</button>
 <span class="sep"></span>
 <button id="eUndo" class="alt" title="Ctrl+Z">Desfazer</button><button id="eZo" class="alt" aria-label="Afastar">−</button><button id="eZi" class="alt" aria-label="Aproximar">+</button><button id="eFit" class="alt">Enquadrar</button>
 </div>
@@ -229,9 +257,14 @@ td:last-child{text-align:right;font-weight:600;color:var(--cl);padding-left:12px
 <div class="btns"><button class="alt" data-close="mConf">Cancelar</button><button class="dang" id="confOk">Excluir</button></div>
 </div></div>
 
+<div id="mPaste" class="md" hidden role="dialog" aria-modal="true" aria-labelledby="mPasteT"><div class="mdc sm">
+<div class="mdh"><h2 id="mPasteT">Colar resposta da IA</h2><button class="alt" data-close="mPaste">Fechar</button></div>
+<p style="margin:0 0 8px;font-size:15px">Cole aqui o texto que a IA devolveu. Pode colar a resposta inteira: o app encontra o JSON dentro dela.</p>
+<textarea id="pasteTa" style="min-height:220px;font:13px/1.45 ui-monospace,Consolas,monospace"></textarea>
+<div class="btns"><button id="pasteGo">Adicionar à biblioteca</button></div><p class="note" id="pasteMsg"></p></div></div>
 <div id="fl" class="md" hidden role="dialog" aria-modal="true" aria-labelledby="flT"><div class="mdc sm">
 <h2 id="flT" style="font-size:22px;margin:0 0 6px">Escolher a biblioteca</h2>
-<p style="margin:0 0 12px">A biblioteca é um arquivo <b>.json</b> que fica guardado numa pasta. Guarde-o numa pasta do OneDrive compartilhada para que todos usem o mesmo arquivo. O app lembra a escolha e abre o mesmo arquivo nas próximas vezes.</p>
+<p style="margin:0 0 12px">A biblioteca é um arquivo <b>.json</b>. Guarde-o numa pasta do OneDrive compartilhada para que todos usem o mesmo arquivo. O app lembra a escolha e abre o mesmo arquivo nas próximas vezes.</p>
 <div class="btns"><button id="flOpen">Abrir biblioteca existente</button><button id="flNew" class="alt">Criar nova biblioteca</button><button id="flLocal" class="alt">Continuar sem arquivo</button><button id="flCancel" class="alt" hidden>Cancelar</button></div>
 <p class="note" id="flMsg"></p></div></div>
 <!-- prévia -->
@@ -726,6 +759,19 @@ const GEN={
   }
 };
 function area(){const w=num($('aw').value),h=num($('ah').value);return{w:w>=5?w:26,h:h>=5?h:17}}
+function chains(S){
+  const key=(x,y)=>x.toFixed(3)+','+y.toFixed(3),M=new Map();
+  S.forEach((s,i)=>{for(const e of[0,1]){const k=e?key(s[2],s[3]):key(s[0],s[1]);let a=M.get(k);if(!a)M.set(k,a=[]);a.push([i,e])}});
+  const used=new Uint8Array(S.length),out=[];
+  const next=pt=>{const L=M.get(key(pt[0],pt[1]));if(!L)return null;for(const[i,e]of L)if(!used[i]){used[i]=1;const s=S[i];return e?[s[0],s[1]]:[s[2],s[3]]}return null};
+  for(let i=0;i<S.length;i++){
+    if(used[i])continue;used[i]=1;const s=S[i],P=[[s[0],s[1]],[s[2],s[3]]];
+    for(let q;(q=next(P[P.length-1]));)P.push(q);
+    for(let q;(q=next(P[0]));)P.unshift(q);
+    out.push(P);
+  }
+  return out;
+}
 function segs(pt=cur()){
   const{w,h}=area(),seen=new Set(),out=[];
   for(const s of(GEN[pt.tipo]||GEN.livre)(pt.p,w,h)){
@@ -802,7 +848,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');i
 function draw(){
   const pt=cur();if(!pt)return;
   const{w,h}=area(),k=Math.min(40,1400/Math.max(w,h)),S=segs(pt),dash=$('dash').checked;
-  const L=S.map(a=>`<line x1="${(a[0]*k).toFixed(1)}" y1="${(a[1]*k).toFixed(1)}" x2="${(a[2]*k).toFixed(1)}" y2="${(a[3]*k).toFixed(1)}"/>`).join('');
+  const L=`<path d="${chains(S).map(P=>'M'+P.map(q=>(q[0]*k).toFixed(1)+' '+(q[1]*k).toFixed(1)).join('L')).join('')}"/>`;
   const sb=5*k,ry=h*k-0.8*k,rx=0.6*k;let tk='';
   for(let i=0;i<=5;i++)tk+=`<line x1="${rx+i*k}" y1="${ry}" x2="${rx+i*k}" y2="${ry-0.25*k}"/><text x="${rx+i*k}" y="${ry-0.35*k}" text-anchor="middle" stroke="none">${i}</text>`;
   $('pat').setAttribute('viewBox',`0 0 ${w*k} ${h*k}`);
@@ -888,7 +934,7 @@ function legend(){
 }
 function svgText(){
   const{w,h}=area(),k=10,dash=$('dash').checked;
-  const L=segs().map(a=>`<line x1="${(a[0]*k).toFixed(3)}" y1="${(a[1]*k).toFixed(3)}" x2="${(a[2]*k).toFixed(3)}" y2="${(a[3]*k).toFixed(3)}"/>`).join('');
+  const L=chains(segs()).map(P=>`<path d="M${P.map(q=>(q[0]*k).toFixed(3)+' '+(q[1]*k).toFixed(3)).join('L')}"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w*k}mm" height="${h*k}mm" viewBox="0 0 ${w*k} ${h*k}"><title>${esc(legend().join(' | '))}</title><g stroke="#000" stroke-width="0.3" ${dash?'stroke-dasharray="2.5 1.2"':''} fill="none" stroke-linecap="round">${L}</g></svg>`;
 }
 function pdfBlob(){
@@ -897,7 +943,7 @@ function pdfBlob(){
   doc.setDrawColor(170);doc.setLineWidth(0.2);doc.rect(mg,mg,w*10,h*10);
   doc.setDrawColor(0);doc.setLineWidth(0.3);
   if($('dash').checked)doc.setLineDashPattern([2.5,1.2],0);
-  for(const a of segs())doc.line(mg+a[0]*10,mg+a[1]*10,mg+a[2]*10,mg+a[3]*10);
+  for(const P of chains(segs())){const d=[];for(let i=1;i<P.length;i++)d.push([(P[i][0]-P[i-1][0])*10,(P[i][1]-P[i-1][1])*10]);doc.lines(d,mg+P[0][0]*10,mg+P[0][1]*10,[1,1],'S',false)}
   doc.setLineDashPattern([],0);doc.setFontSize(9);doc.setTextColor(60);
   legend().forEach((t,i)=>doc.text(doc.splitTextToSize(t,w*10)[0],mg,mg+h*10+5+i*4.5));
   return doc.output('blob');
@@ -910,7 +956,7 @@ function jpgBlob(){
     x.strokeStyle='#bbb';x.lineWidth=Math.max(1,0.02*ppc);x.strokeRect(mg*ppc,mg*ppc,w*ppc,h*ppc);
     x.strokeStyle='#000';x.lineWidth=Math.max(1,0.03*ppc);x.lineCap='round';
     if($('dash').checked)x.setLineDash([0.25*ppc,0.12*ppc]);
-    x.beginPath();for(const a of segs()){x.moveTo((mg+a[0])*ppc,(mg+a[1])*ppc);x.lineTo((mg+a[2])*ppc,(mg+a[3])*ppc)}x.stroke();
+    x.beginPath();for(const P of chains(segs())){x.moveTo((mg+P[0][0])*ppc,(mg+P[0][1])*ppc);for(let i=1;i<P.length;i++)x.lineTo((mg+P[i][0])*ppc,(mg+P[i][1])*ppc)}x.stroke();
     x.setLineDash([]);x.fillStyle='#333';x.font=`${Math.round(0.32*ppc)}px "Libre Franklin",sans-serif`;
     lg.forEach((t,i)=>x.fillText(t,mg*ppc,(mg+h+0.6+i*0.5)*ppc,w*ppc));
     c.toBlob(b=>b?res(b):rej(new Error('jpg')),'image/jpeg',0.92);
@@ -965,15 +1011,12 @@ $('lexp').addEventListener('click',async()=>{
   catch(e){const c=e&&e.code;if(['unavailable','not_granted','capability_disabled','host_unavailable'].includes(c)){previewText(nome,txt);return}st(c==='declined'?'Exportação cancelada.':'Não foi possível exportar agora.')}
 });
 $('limp').addEventListener('click',()=>$('fLib').click());
-$('fLib').addEventListener('change',async e=>{
-  const file=e.target.files[0];e.target.value='';if(!file)return;
-  let arr;
-  try{const j=JSON.parse(await file.text());arr=Array.isArray(j)?j:j?.padroes}catch(err){arr=null}
-  if(!Array.isArray(arr)){st('Esse arquivo não é uma biblioteca de padrões.');return}
+async function importArr(arr){
   let novos=0,copias=0,iguais=0,inval=0,n=0;
   for(const x of arr){
     if(!x||x.excluido)continue;
     if(!TIPOS[x.tipo]||!x.p||typeof x.p!=='object'){inval++;continue}
+    if(x.tipo==='livre'){const L=(Array.isArray(x.p.segs)?x.p.segs:[]).filter(a=>Array.isArray(a)&&a.length>=4&&a.slice(0,4).every(v=>isFinite(num(v))));if(!L.length){inval++;continue}x.p={...x.p,segs:L.slice(0,8000).map(a=>[r3(num(a[0])),r3(num(a[1])),r3(num(a[2])),r3(num(a[3])),+(a[4]||0),+(a[5]||0)])}}
     const body={nome:String(x.nome||'Importado').slice(0,80),tipo:x.tipo,p:clone(x.p),tec:x.tec&&typeof x.tec==='object'?clone(x.tec):{},ordem:Number(x.ordem)||Date.now()+n};
     const ex=LIB.find(y=>y.id===x.id);
     if(ex&&same(ex,body)){iguais++;continue}
@@ -981,13 +1024,60 @@ $('fLib').addEventListener('change',async e=>{
     const okId=typeof x.id==='string'&&/^[A-Za-z0-9_.~:@+-]{1,100}$/.test(x.id)&&!ex;
     const id=okId?x.id:(db?db.collection('padroes').doc().id:'l'+(Date.now()*100+(n++)));
     if(ex){body.nome=(body.nome+' (importado)').slice(0,80);copias++}else novos++;
-    const pt={id,...body};LIB.push(pt);
+    const pt={id,...body};LIB.push(pt);sel=id;
     if(db)await writeNow(pt);
   }
   LIB.sort((a,b)=>(a.ordem||0)-(b.ordem||0));
   if(!db)saveLocal();
-  renderLib();renderForm();draw();
-  st(`Importação concluída: ${novos} novo(s)`+(copias?`, ${copias} importado(s) como cópia porque já existia um padrão com o mesmo código e conteúdo diferente`:'')+(iguais?`, ${iguais} já estava(m) na biblioteca`:'')+(inval?`, ${inval} ignorado(s) por estar(em) incompleto(s)`:'')+'.');
+  remember();renderLib();renderForm();draw();
+  return{novos,copias,iguais,inval,txt:`${novos} novo(s)`+(copias?`, ${copias} importado(s) como cópia porque já existia um padrão com o mesmo código e conteúdo diferente`:'')+(iguais?`, ${iguais} já estava(m) na biblioteca`:'')+(inval?`, ${inval} ignorado(s) por estar(em) incompleto(s)`:'')};
+}
+function toArr(j){return Array.isArray(j)?j:Array.isArray(j?.padroes)?j.padroes:j&&j.tipo?[j]:null}
+$('fLib').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  let arr;try{arr=toArr(JSON.parse(await file.text()))}catch(err){arr=null}
+  if(!arr){st('Esse arquivo não é uma biblioteca de padrões.');return}
+  const r=await importArr(arr);st('Importação concluída: '+r.txt+'.');
+});
+// ajuda e prompt para outra IA
+const AIP=`Você vai converter um desenho de costura de matelassê (pesponto) em dados para o app "Padrões de matelassê".
+Referência: a imagem ou o desenho que anexei a esta mensagem.{EXTRA}
+
+Tarefa: identifique o MÓDULO DE REPETIÇÃO do desenho das costuras e descreva-o em centímetros, no tamanho real. Se houver régua na foto, use-a como escala.
+
+Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, neste formato:
+{"app":"padroes-matelasse","versao":1,"padroes":[{"id":"ia-1","nome":"Nome curto do padrão","tipo":"livre","p":{"tw":10,"th":10,"mode":"reto","segs":[[0,0,10,10],[10,0,0,10]]},"tec":{"tecido":"","larg":"","obs":"o que conferir nas medidas"}}]}
+
+Regras:
+- Unidade: centímetros. Origem (0,0) no canto superior esquerdo do módulo; x cresce para a direita e y para baixo.
+- "tw" e "th": largura e altura do módulo, isto é, a distância em que o desenho se repete na horizontal e na vertical.
+- "segs": lista de linhas retas [x1, y1, x2, y2] dentro do módulo. Curvas viram vários segmentos curtos (no máximo 0.3 cm cada). Costura dupla = duas linhas paralelas.
+- Uma linha que sai por uma borda do módulo deve continuar no mesmo ponto da borda oposta, para o desenho se encaixar ao repetir.
+- "mode": "reto" (grade simples), "meio-v" (colunas alternadas descidas meia altura), "meio-h" (fileiras alternadas deslocadas meia largura) ou "nenhuma" (desenho único, sem repetição).
+- Se o desenho for um destes tipos prontos, use o tipo pronto em vez de "livre":
+  • hexágono alongado: "tipo":"hex","p":{"H": altura de aresta reta a aresta reta, "W": largura máxima, "A": comprimento da aresta reta do topo}
+  • quadros (quadrados com hexágonos alongados e diagonais em X): "tipo":"qua","p":{"S": lado do quadrado interno}
+  • losango com linha dupla: "tipo":"los","p":{"Ho": altura de fora a fora, "Wo": largura de fora a fora, "G": distância entre as duas linhas}
+- Números com ponto decimal (ex.: 7.4) e no máximo 2 casas.
+- Se não tiver certeza de alguma medida, faça a melhor estimativa e explique em "obs".`;
+function aiText(){const x=$('aiExtra').value.trim();return AIP.replace('{EXTRA}',x?'\nInformações que já conheço: '+x:'')}
+function hpOpen(v){$('hpP').hidden=!v;$('hp').setAttribute('aria-expanded',String(v));if(v){$('aiPrompt').value=aiText();const lp=document.getElementById('lp');if(lp)lp.hidden=true;$('hpX').focus()}}
+$('hp').addEventListener('click',()=>hpOpen($('hpP').hidden));
+$('hpX').addEventListener('click',()=>{hpOpen(false);$('hp').focus()});
+$('aiExtra').addEventListener('input',()=>{$('aiPrompt').value=aiText()});
+document.addEventListener('pointerdown',e=>{if(!$('hpP').hidden&&!e.target.closest('#hpP,#hp'))hpOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hpP').hidden){hpOpen(false);$('hp').focus()}});
+$('aiCopy').addEventListener('click',async()=>{const t=aiText();$('aiPrompt').value=t;try{await navigator.clipboard.writeText(t);$('aiMsg').textContent='Prompt copiado. Cole na IA junto com a imagem.'}catch(e){$('aiPrompt').select();$('aiMsg').textContent='Texto selecionado: use Ctrl+C para copiar.'}});
+$('aiPaste').addEventListener('click',()=>{hpOpen(false);$('pasteMsg').textContent='';$('mPaste').hidden=false;$('pasteTa').focus()});
+$('pasteGo').addEventListener('click',async()=>{
+  const t=$('pasteTa').value;let j=null;
+  const tries=[t,(t.match(/```(?:json)?\s*([\s\S]*?)```/i)||[])[1],(()=>{const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return a>=0&&b>a?t.slice(a,b+1):''})()];
+  for(const x of tries){if(!x)continue;try{j=JSON.parse(x);break}catch(e){}}
+  const arr=j&&toArr(j);
+  if(!arr||!arr.length){$('pasteMsg').textContent='Não encontrei um JSON de padrões nesse texto. Confira se copiou a resposta inteira da IA.';return}
+  const r=await importArr(arr);
+  if(!r.novos&&!r.copias){$('pasteMsg').textContent='Nada novo para adicionar: '+r.txt+'.';return}
+  $('mPaste').hidden=true;$('pasteTa').value='';st('Resposta da IA adicionada: '+r.txt+'. Confira as medidas antes de usar.');
 });
 
 // ---------- novo padrão
@@ -1135,14 +1225,17 @@ $('eMode').innerHTML=Object.entries(MODOS).map(([k,v])=>`<option value="${k}">${
 const HINT={
   sel:'Clique numa linha para selecionar (Shift soma) ou arraste um retângulo. Arraste a seleção para mover: ela gruda na grade e nas pontas. Ctrl+C / Ctrl+V copia e cola, setas empurram, Delete apaga.',
   line:'Clique para começar e clique de novo para cada ponto. Ou digite comprimento e ângulo e aperte Enter. Duplo clique ou Esc termina a linha.',
-  erase:'Clique numa linha para apagá-la.',
+  erase:'Clique numa linha para apagá-la inteira.',
+  curve:'Clique no ponto inicial, depois no ponto final, e mova o mouse para curvar. Clique de novo para fixar a curva. Esc cancela.',
+  shape:'Escolha a forma ao lado e arraste de um canto ao outro. Segure Shift para quadrado ou círculo perfeito. A forma entra agrupada.',
+  trim:'Clique no trecho que quer apagar: some só o pedaço entre os dois cruzamentos mais próximos. Sem cruzamentos, apaga a linha inteira.',
   pan:'Arraste para mover a vista. A roda do mouse aproxima e afasta.',
   move:'Arraste para posicionar a foto embaixo do desenho.',
   cal:'Clique em dois pontos da régua na foto (ex.: 0 e 10 cm) e informe a distância real.'
 };
 function openEditor(pt,photo,isNew,hint){
-  const q=livP(pt.p),segs=clone(q.segs).map(a=>[+a[0],+a[1],+a[2],+a[3],+(a[4]||0)]);
-  E={pt,isNew,tool:'line',start:null,hover:null,undo:[],segs,photo,cal:[],drag:null,view:[0,0,10,10],sel:new Set(),gid:Math.max(0,...segs.map(a=>a[4])),mv:null,box:null,pan:null,space:false};
+  const q=livP(pt.p),segs=clone(q.segs).map(a=>[+a[0],+a[1],+a[2],+a[3],+(a[4]||0),+(a[5]||0)]);
+  E={pt,isNew,tool:'line',start:null,hover:null,undo:[],segs,photo,cal:[],drag:null,view:[0,0,10,10],sel:new Set(),gid:Math.max(0,...segs.map(a=>a[4])),mv:null,box:null,pan:null,space:false,cv:null,sh:null};
   $('eNm').value=pt.nome||'';$('eTw').value=q.tw;$('eTh').value=q.th;$('eMode').value=q.mode;
   $('eCalR').hidden=true;$('eInfo').textContent=hint||'';
   syncPhoto();$('mEd').hidden=false;setTool('line');requestAnimationFrame(fit);
@@ -1183,13 +1276,15 @@ function edOver(){
   if(E.start&&E.hover&&E.tool==='line')h+=`<line x1="${E.start[0]}" y1="${E.start[1]}" x2="${E.hover[0]}" y2="${E.hover[1]}" stroke="var(--cl)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   if(E.start)h+=`<circle cx="${E.start[0]}" cy="${E.start[1]}" r="${r}" fill="var(--cl)"/>`;
   if(E.hover&&E.tool==='line')h+=`<circle cx="${E.hover[0]}" cy="${E.hover[1]}" r="${r}" fill="none" stroke="var(--cl)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
-  if((E.tool==='erase'||E.tool==='sel')&&E.hi!=null&&E.segs[E.hi]&&!E.mv&&!E.box){const a=E.segs[E.hi];h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${E.tool==='erase'?'var(--cl)':'var(--acc)'}" stroke-width="6" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>`}
+  if(['erase','sel','trim'].includes(E.tool)&&E.hi!=null&&E.segs[E.hi]&&!E.mv&&!E.box){if(E.tool==='trim'&&E.hover){const pc=trimPiece(E.hover);if(pc)h+=`<path d="M${pc.map(q=>q[0]+' '+q[1]).join('L')}" stroke="var(--cl)" stroke-width="6" stroke-opacity=".45" fill="none" vector-effect="non-scaling-stroke"/>`}else{const a=E.segs[E.hi];h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${E.tool==='erase'?'var(--cl)':'var(--acc)'}" stroke-width="6" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>`}}
   if(E.sel.size){const b=bboxOf(selList().map(i=>E.segs[i]));if(b)h+=`<rect x="${b[0]}" y="${b[1]}" width="${Math.max(b[2]-b[0],1e-3)}" height="${Math.max(b[3]-b[1],1e-3)}" fill="none" stroke="var(--acc)" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`}
   if(E.box){const[a,b]=[E.box.p0,E.box.p1];h+=`<rect x="${Math.min(a[0],b[0])}" y="${Math.min(a[1],b[1])}" width="${Math.abs(b[0]-a[0])}" height="${Math.abs(b[1]-a[1])}" fill="var(--acc)" fill-opacity=".08" stroke="var(--acc)" stroke-width="1" vector-effect="non-scaling-stroke"/>`}
+  if(E.cv&&E.hover){const a=E.cv.a,b=E.cv.b||E.hover,c=E.cv.b?E.hover:[(a[0]+b[0])/2,(a[1]+b[1])/2];h+=`<path d="M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}" stroke="var(--cl)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`;if(E.cv.b)h+=`<path d="M${a[0]} ${a[1]}L${c[0]} ${c[1]}L${b[0]} ${b[1]}" stroke="var(--cl)" stroke-opacity=".35" stroke-dasharray="3 3" fill="none" vector-effect="non-scaling-stroke"/>`;h+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="var(--cl)"/>`}
+  if(E.sh){const P=shapePolys($('shapeSel').value,E.sh.p0,E.sh.p1);h+=`<path d="${P.map(o=>'M'+o.pts.map(q=>q[0]+' '+q[1]).join('L')).join('')}" stroke="var(--cl)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`}
   for(const c of E.cal)h+=`<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="var(--acc)"/>`;
   if(E.cal.length===2)h+=`<line x1="${E.cal[0][0]}" y1="${E.cal[0][1]}" x2="${E.cal[1][0]}" y2="${E.cal[1][1]}" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   $('eOv').innerHTML=h;
-  $('eXY').textContent=E.hover?`x ${f(E.hover[0])} · y ${f(E.hover[1])} cm`:'x — · y —';
+  $('eXY').textContent=E.sh?`forma ${f(Math.abs(E.sh.p1[0]-E.sh.p0[0]))} × ${f(Math.abs(E.sh.p1[1]-E.sh.p0[1]))} cm`:E.hover?`x ${f(E.hover[0])} · y ${f(E.hover[1])} cm`:'x — · y —';
   liveLA();updBar();
 }
 // comprimento e ângulo
@@ -1197,6 +1292,7 @@ const la=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1];let a=Math.atan2(-dy,dx)*180/Ma
 function liveLA(){
   let v=null;
   if(E.tool==='line'&&E.start&&E.hover)v=la(E.start,E.hover);
+  else if(E.tool==='curve'&&E.cv&&!E.cv.b&&E.hover)v=la(E.cv.a,E.hover);
   else if(E.sel.size===1){const a=E.segs[selList()[0]];v=la([a[0],a[1]],[a[2],a[3]])}
   if(document.activeElement!==$('eLen'))$('eLen').value=v?r2(v[0]):'';
   if(document.activeElement!==$('eAng'))$('eAng').value=v?r2(v[1]):'';
@@ -1228,12 +1324,14 @@ function nearSeg(p){
   return bi;
 }
 function groupOf(i){const g=E.segs[i][4];if(!g)return[i];const r=[];E.segs.forEach((a,j)=>{if(a[4]===g)r.push(j)});return r}
+const TOOLS=['sel','line','curve','shape','trim','erase','pan','move','cal'];
 function setTool(t){
-  if(!E)return;E.tool=t;E.start=null;E.cal=[];if(t!=='cal')$('eCalR').hidden=true;if(t==='line'||t==='erase')E.sel.clear();
-  for(const x of['sel','line','erase','pan','move','cal'])$('t_'+x).setAttribute('aria-pressed',String(x===t));
+  if(!E)return;E.tool=t;E.start=null;E.cal=[];E.cv=null;E.sh=null;if(t!=='cal')$('eCalR').hidden=true;if(t!=='sel'&&t!=='pan')E.sel.clear();
+  for(const x of TOOLS)$('t_'+x).setAttribute('aria-pressed',String(x===t));
   $('eHint').textContent=HINT[t];$('esv').style.cursor=t==='pan'||t==='move'?'grab':t==='sel'?'default':'crosshair';edStatic();edOver();
 }
-for(const t of['sel','line','erase','pan','move','cal'])$('t_'+t).addEventListener('click',()=>setTool(t));
+for(const t of TOOLS)$('t_'+t).addEventListener('click',()=>setTool(t));
+$('shapeSel').addEventListener('change',()=>{$('shapeNL').hidden=$('shapeSel').value!=='poly';setTool('shape')});
 const pushU=()=>{E.undo.push(clone(E.segs));if(E.undo.length>150)E.undo.shift()};
 function startMove(p){
   pushU();const S=selList();let an=null,bd=Infinity;
@@ -1248,6 +1346,9 @@ sv.addEventListener('pointerdown',ev=>{
   if(E.tool==='move'&&E.photo){sv.setPointerCapture(ev.pointerId);E.drag={x:p[0],y:p[1],px:E.photo.x,py:E.photo.y};return}
   if(ev.button!==0)return;
   if(E.tool==='line'){const q=snap(p);if(!E.start)E.start=q;else if(q[0]!==E.start[0]||q[1]!==E.start[1]){pushU();E.segs.push([...E.start,...q,0]);E.start=q;edStatic()}edOver()}
+  else if(E.tool==='curve'){const q=snap(p);if(!E.cv)E.cv={a:q};else if(!E.cv.b){if(q[0]!==E.cv.a[0]||q[1]!==E.cv.a[1])E.cv.b=q}else{addCurve(E.cv.a,E.cv.b,q);E.cv=null}edOver()}
+  else if(E.tool==='shape'){sv.setPointerCapture(ev.pointerId);const q=snap(p);E.sh={p0:q,p1:q};edOver()}
+  else if(E.tool==='trim'){trimAt(p)}
   else if(E.tool==='erase'){const i=nearSeg(p);if(i!=null){pushU();E.segs.splice(i,1);E.hi=null;edStatic();edOver()}}
   else if(E.tool==='sel'){
     sv.setPointerCapture(ev.pointerId);const i=nearSeg(p);
@@ -1266,15 +1367,17 @@ sv.addEventListener('pointermove',ev=>{
   const p=toCm(ev);
   if(E.drag&&E.photo){E.photo.x=r3(E.drag.px+p[0]-E.drag.x);E.photo.y=r3(E.drag.py+p[1]-E.drag.y);edStatic();return}
   if(E.mv){const t=snap([E.mv.an[0]+p[0]-E.mv.p0[0],E.mv.an[1]+p[1]-E.mv.p0[1]],E.sel),dx=r3(t[0]-E.mv.an[0]),dy=r3(t[1]-E.mv.an[1]);
-    if(dx||dy)E.mv.moved=true;for(const[i,o]of E.mv.orig)E.segs[i]=[r3(o[0]+dx),r3(o[1]+dy),r3(o[2]+dx),r3(o[3]+dy),o[4]];E.hover=t;edStatic();edOver();return}
+    if(dx||dy)E.mv.moved=true;for(const[i,o]of E.mv.orig)E.segs[i]=[r3(o[0]+dx),r3(o[1]+dy),r3(o[2]+dx),r3(o[3]+dy),o[4],o[5]||0];E.hover=t;edStatic();edOver();return}
+  if(E.sh){let q=snap(p);if(ev.shiftKey){const d=Math.max(Math.abs(q[0]-E.sh.p0[0]),Math.abs(q[1]-E.sh.p0[1]));q=[r3(E.sh.p0[0]+Math.sign(q[0]-E.sh.p0[0]||1)*d),r3(E.sh.p0[1]+Math.sign(q[1]-E.sh.p0[1]||1)*d)]}E.sh.p1=q;E.hover=q;edOver();return}
   if(E.box){E.box.p1=p;E.hover=p;edOver();return}
-  E.hover=E.tool==='line'?snap(p):p;E.hi=E.tool==='erase'||E.tool==='sel'?nearSeg(p):null;edOver();
+  E.hover=['line','curve','shape'].includes(E.tool)?snap(p):p;E.hi=['erase','sel','trim'].includes(E.tool)?nearSeg(p):null;edOver();
 });
 sv.addEventListener('pointerup',()=>{
   if(!E)return;
   if(E.pan){E.pan=null;setCursor()}
   E.drag=null;
   if(E.mv){if(!E.mv.moved)E.undo.pop();E.mv=null}
+  if(E.sh){const{p0,p1}=E.sh;E.sh=null;if(Math.abs(p1[0]-p0[0])>1e-3&&Math.abs(p1[1]-p0[1])>1e-3)addShape($('shapeSel').value,p0,p1)}
   if(E.box){const[a,b]=[E.box.p0,E.box.p1],x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
     if(x1-x0>1e-3||y1-y0>1e-3){const ins=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;E.segs.forEach((s,i)=>{if(ins(s[0],s[1])&&ins(s[2],s[3]))groupOf(i).forEach(j=>E.sel.add(j))})}
     E.box=null}
@@ -1290,17 +1393,17 @@ function updBar(){
   const gs=new Set(selList().map(i=>E.segs[i][4]).filter(Boolean));
   $('sInfo').textContent=n?`${n} linha${n>1?'s':''} selecionada${n>1?'s':''}${gs.size?` · ${gs.size} grupo${gs.size>1?'s':''}`:''}`:'';
 }
-function transformSel(fn){if(!E.sel.size)return;pushU();const b=bboxOf(selList().map(i=>E.segs[i])),c=[(b[0]+b[2])/2,(b[1]+b[3])/2];for(const i of E.sel){const a=E.segs[i],p=fn(a[0],a[1],c),q=fn(a[2],a[3],c);E.segs[i]=[r3(p[0]),r3(p[1]),r3(q[0]),r3(q[1]),a[4]]}edStatic();edOver()}
+function transformSel(fn){if(!E.sel.size)return;pushU();const b=bboxOf(selList().map(i=>E.segs[i])),c=[(b[0]+b[2])/2,(b[1]+b[3])/2];for(const i of E.sel){const a=E.segs[i],p=fn(a[0],a[1],c),q=fn(a[2],a[3],c);E.segs[i]=[r3(p[0]),r3(p[1]),r3(q[0]),r3(q[1]),a[4],a[5]||0]}edStatic();edOver()}
 function rotate(dir){const d=num($('sRot').value);if(!isFinite(d))return;const t=dir*d*Math.PI/180,co=Math.cos(t),si=Math.sin(t);transformSel((x,y,c)=>[c[0]+(x-c[0])*co+(y-c[1])*si,c[1]-(x-c[0])*si+(y-c[1])*co])}
 function copySel(){if(!E.sel.size)return;CLIP=selList().map(i=>E.segs[i].slice());updBar()}
 function pasteList(list){
   if(!list)return;pushU();const g=num($('eGrid').value)||0.5,map=new Map(),s0=E.segs.length;
-  for(const a of list){let gid=a[4]||0;if(gid){if(!map.has(gid))map.set(gid,++E.gid);gid=map.get(gid)}E.segs.push([r3(a[0]+g),r3(a[1]+g),r3(a[2]+g),r3(a[3]+g),gid])}
+  for(const a of list){let gid=a[4]||0;if(gid){if(!map.has(gid))map.set(gid,++E.gid);gid=map.get(gid)}E.segs.push([r3(a[0]+g),r3(a[1]+g),r3(a[2]+g),r3(a[3]+g),gid,a[5]||0])}
   if(E.tool!=='sel')setTool('sel');E.sel=new Set(E.segs.map((_,i)=>i).filter(i=>i>=s0));edStatic();edOver();
 }
 function delSel(){if(!E.sel.size)return;pushU();E.segs=E.segs.filter((_,i)=>!E.sel.has(i));E.sel.clear();E.hi=null;edStatic();edOver()}
 function groupSel(on){if(!E.sel.size)return;pushU();const g=on?++E.gid:0;for(const i of E.sel)E.segs[i][4]=g;edStatic();edOver()}
-function nudge(dx,dy){if(!E.sel.size)return;pushU();for(const i of E.sel){const a=E.segs[i];E.segs[i]=[r3(a[0]+dx),r3(a[1]+dy),r3(a[2]+dx),r3(a[3]+dy),a[4]]}edStatic();edOver()}
+function nudge(dx,dy){if(!E.sel.size)return;pushU();for(const i of E.sel){const a=E.segs[i];E.segs[i]=[r3(a[0]+dx),r3(a[1]+dy),r3(a[2]+dx),r3(a[3]+dy),a[4],a[5]||0]}edStatic();edOver()}
 $('sCopy').addEventListener('click',copySel);
 $('sPaste').addEventListener('click',()=>pasteList(CLIP));
 $('sDup').addEventListener('click',()=>pasteList(selList().map(i=>E.segs[i].slice())));
@@ -1317,12 +1420,88 @@ $('eFit').addEventListener('click',fit);
 $('eZi').addEventListener('click',()=>zoom(1/1.3));
 $('eZo').addEventListener('click',()=>zoom(1.3));
 $('eClear').addEventListener('click',()=>{if(!E.segs.length)return;pushU();E.segs=[];E.sel.clear();E.start=null;edStatic();edOver()});
+// curvas, formas e corte
+function pushPoly(P,closed,curve,gid){
+  const Q=P.slice();if(closed)Q.push(P[0]);
+  for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i];const s=[r3(a[0]),r3(a[1]),r3(b[0]),r3(b[1]),gid,curve?1:0];if(s[0]!==s[2]||s[1]!==s[3])E.segs.push(s)}
+}
+function addCurve(a,b,c){
+  pushU();const L=Math.hypot(c[0]-a[0],c[1]-a[1])+Math.hypot(b[0]-c[0],b[1]-c[1]),n=Math.min(240,Math.max(10,Math.ceil(L/0.2))),P=[];
+  for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}
+  P[0]=a;P[n]=b;const g=++E.gid;pushPoly(P,false,true,g);E.sel=new Set();edStatic();edOver();
+}
+function shapePolys(kind,p0,p1){
+  const x0=Math.min(p0[0],p1[0]),x1=Math.max(p0[0],p1[0]),y0=Math.min(p0[1],p1[1]),y1=Math.max(p0[1],p1[1]),cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2,ry=(y1-y0)/2;
+  const reg=(n,rot,rf)=>{const P=[];for(let i=0;i<n;i++){const t=rot+i*2*Math.PI/n,k=rf?rf(i):1;P.push([cx+rx*k*Math.cos(t),cy+ry*k*Math.sin(t)])}return P};
+  switch(kind){
+    case'tri':return[{pts:[[cx,y0],[x1,y1],[x0,y1]],closed:true}];
+    case'trir':return[{pts:[[x0,y0],[x0,y1],[x1,y1]],closed:true}];
+    case'losg':return[{pts:[[cx,y0],[x1,cy],[cx,y1],[x0,cy]],closed:true}];
+    case'hex':return[{pts:reg(6,0),closed:true}];
+    case'poly':{const n=Math.max(3,Math.min(24,Math.round(num($('shapeN').value))||8));return[{pts:reg(n,-Math.PI/2),closed:true}]}
+    case'star':return[{pts:reg(10,-Math.PI/2,i=>i%2?0.45:1),closed:true}];
+    case'ell':{const per=Math.PI*(3*(rx+ry)-Math.sqrt((3*rx+ry)*(rx+3*ry))),n=Math.min(360,Math.max(24,Math.ceil(per/0.2)));return[{pts:reg(n,-Math.PI/2),closed:true,curve:true}]}
+    default:return[{pts:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],closed:true}];
+  }
+}
+function addShape(kind,p0,p1){
+  pushU();const g=++E.gid,s0=E.segs.length;
+  for(const o of shapePolys(kind,p0,p1)){const P=o.closed?o.pts.concat([o.pts[0]]):o.pts;pushPoly(P,false,!!o.curve,g)}
+  if(E.segs.length===s0)E.undo.pop();edStatic();edOver();
+}
+function segInt(a,b){
+  const r1=a[2]-a[0],r2=a[3]-a[1],s1=b[2]-b[0],s2=b[3]-b[1],den=r1*s2-r2*s1;if(Math.abs(den)<1e-12)return null;
+  const u=((b[0]-a[0])*s2-(b[1]-a[1])*s1)/den,v=((b[0]-a[0])*r2-(b[1]-a[1])*r1)/den,e=1e-6;
+  return u<-e||u>1+e||v<-e||v>1+e?null:Math.max(0,Math.min(1,u));
+}
+// linha (ou curva inteira) a que o segmento clicado pertence, como lista de pontos em ordem
+function chainOf(i){
+  const s=E.segs[i];if(!s[5]||!s[4])return{idx:[i],P:[[s[0],s[1]],[s[2],s[3]]],closed:false};
+  const key=(x,y)=>r3(x)+','+r3(y),M=new Map(),pool=[];
+  E.segs.forEach((a,j)=>{if(a[4]===s[4]&&a[5]){pool.push(j);for(const e of[0,1]){const k=e?key(a[2],a[3]):key(a[0],a[1]);let L=M.get(k);if(!L)M.set(k,L=[]);L.push([j,e])}}});
+  const used=new Set([i]),idx=[i],P=[[s[0],s[1]],[s[2],s[3]]];
+  const step=(pt,front)=>{const L=M.get(key(pt[0],pt[1]))||[];for(const[j,e]of L)if(!used.has(j)){used.add(j);const a=E.segs[j],q=e?[a[0],a[1]]:[a[2],a[3]];if(front){P.unshift(q);idx.unshift(j)}else{P.push(q);idx.push(j)}return true}return false};
+  while(step(P[P.length-1],false));while(step(P[0],true));
+  const f=P[0],l=P[P.length-1],closed=P.length>3&&Math.hypot(f[0]-l[0],f[1]-l[1])<1e-6;
+  return{idx,P,closed};
+}
+function trimData(p){
+  const i=nearSeg(p);if(i==null)return null;
+  const ch=chainOf(i),P=ch.P,cum=[0];for(let k=1;k<P.length;k++)cum.push(cum[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));
+  const L=cum[cum.length-1];if(!(L>0))return null;
+  const inCh=new Set(ch.idx),cuts=[];
+  E.segs.forEach((o,j)=>{if(inCh.has(j))return;for(let k=1;k<P.length;k++){const u=segInt([P[k-1][0],P[k-1][1],P[k][0],P[k][1]],o);if(u!=null)cuts.push(cum[k-1]+u*(cum[k]-cum[k-1]))}});
+  // posição do clique ao longo da linha
+  let best=Infinity,pos=0;for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1e-12;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]);if(d<best){best=d;pos=cum[k-1]+t*(cum[k]-cum[k-1])}}
+  const eps=1e-4;let C=[...new Set(cuts.map(c=>Math.round(c*1e5)/1e5))].filter(c=>ch.closed||(c>eps&&c<L-eps)).sort((a,b)=>a-b);
+  let a,b;
+  if(ch.closed){if(!C.length){a=0;b=L}else{a=null;for(let k=0;k<C.length;k++){const x=C[k],y=k+1<C.length?C[k+1]:C[0]+L;const pp=pos<x?pos+L:pos;if(pp>=x&&pp<=y){a=x;b=y;break}}if(a==null){a=C[C.length-1];b=C[0]+L}}}
+  else{const B=[0,...C,L];a=0;b=L;for(let k=1;k<B.length;k++)if(pos<=B[k]+1e-9){a=B[k-1];b=B[k];break}}
+  return{ch,P,cum,L,a,b};
+}
+function polyAt(P,cum,t){for(let k=1;k<P.length;k++)if(t<=cum[k]+1e-12){const u=(t-cum[k-1])/((cum[k]-cum[k-1])||1);return[P[k-1][0]+u*(P[k][0]-P[k-1][0]),P[k-1][1]+u*(P[k][1]-P[k-1][1])]}return P[P.length-1]}
+function subPoly(P,cum,L,a,b){
+  // pontos de a até b (b pode passar de L em linhas fechadas)
+  const out=[],at=t=>polyAt(P,cum,((t%L)+L)%L);out.push(at(a));
+  const vs=[];for(let k=1;k<P.length-1;k++){for(const off of[0,L])if(cum[k]+off>a+1e-9&&cum[k]+off<b-1e-9)vs.push(cum[k]+off)}
+  vs.sort((x,y)=>x-y).forEach(t=>out.push(at(t)));out.push(at(b));return out;
+}
+function trimPiece(p){const d=trimData(p);return d?subPoly(d.P,d.cum,d.L,d.a,d.b):null}
+function trimAt(p){
+  const d=trimData(p);if(!d)return;pushU();
+  const{ch,P,cum,L,a,b}=d,s=E.segs[ch.idx[0]],gid=s[4]||0,cv=s[5]||0,keep=[];
+  if(ch.closed){if(b-a<L-1e-6)keep.push(subPoly(P,cum,L,b,a+L))}
+  else{if(a>1e-6)keep.push(subPoly(P,cum,L,0,a));if(b<L-1e-6)keep.push(subPoly(P,cum,L,b,L))}
+  const rm=new Set(ch.idx);E.segs=E.segs.filter((_,j)=>!rm.has(j));
+  for(const K of keep)for(let k=1;k<K.length;k++){const sg=[r3(K[k-1][0]),r3(K[k-1][1]),r3(K[k][0]),r3(K[k][1]),gid,cv];if(sg[0]!==sg[2]||sg[1]!==sg[3])E.segs.push(sg)}
+  E.sel.clear();E.hi=null;edStatic();edOver();
+}
 // teclado
 document.addEventListener('keydown',ev=>{
   const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'');
   const edOpen=E&&!$('mEd').hidden;
   if(ev.key==='Escape'){
-    if(edOpen){if(E.start){E.start=null;edOver();return}if(E.sel.size){E.sel.clear();edStatic();edOver();return}return}
+    if(edOpen){if(E.cv||E.sh){E.cv=null;E.sh=null;edOver();return}if(E.start){E.start=null;edOver();return}if(E.sel.size){E.sel.clear();edStatic();edOver();return}return}
     for(const id of['pv','mConf','mNew'])if(!$(id).hidden){$(id).hidden=true;return}
     return;
   }
@@ -1340,7 +1519,7 @@ document.addEventListener('keydown',ev=>{
   const step=(num($('eGrid').value)||0.1)*(ev.shiftKey?10:1);
   const ar={arrowleft:[-step,0],arrowright:[step,0],arrowup:[0,-step],arrowdown:[0,step]}[k];
   if(ar&&E.sel.size){ev.preventDefault();nudge(...ar);return}
-  const tk={v:'sel',l:'line',e:'erase',h:'pan'}[k];if(tk){setTool(tk);return}
+  const tk={v:'sel',l:'line',e:'erase',h:'pan',c:'curve',t:'trim',f:'shape'}[k];if(tk){setTool(tk);return}
   if(k==='+'||k==='='){zoom(1/1.3);return}if(k==='-'){zoom(1.3);return}
 });
 document.addEventListener('keyup',ev=>{if(ev.key===' '&&E){E.space=false;setCursor()}});
@@ -1349,7 +1528,7 @@ for(const id of['eTw','eTh','eMode','eGrid'])$(id).addEventListener('input',edSt
 $('eMode').addEventListener('change',edStatic);$('eGrid').addEventListener('change',edStatic);
 $('eScB').addEventListener('click',()=>{
   const s=sbox(),W=num($('eSc').value);if(!s||!(W>0))return;const k=W/((s[2]-s[0])||1);pushU();
-  E.segs=E.segs.map(a=>[r3(a[0]*k),r3(a[1]*k),r3(a[2]*k),r3(a[3]*k),a[4]]);
+  E.segs=E.segs.map(a=>[r3(a[0]*k),r3(a[1]*k),r3(a[2]*k),r3(a[3]*k),a[4],a[5]||0]);
   const{tw,th}=eTile();$('eTw').value=r3(tw*k);$('eTh').value=r3(th*k);
   if(E.photo){E.photo.w*=k;E.photo.x*=k;E.photo.y*=k;syncPhoto()}
   $('eInfo').textContent='';fit();
@@ -1368,7 +1547,7 @@ $('eCalB').addEventListener('click',()=>{
 $('eCancel').addEventListener('click',()=>{$('mEd').hidden=true;E=null});
 $('eSave').addEventListener('click',()=>{
   const{tw,th,mode}=eTile(),pt=E.pt;
-  pt.nome=$('eNm').value.trim()||pt.nome||'Desenho';pt.tipo='livre';pt.p={tw:r3(tw),th:r3(th),mode,segs:E.segs.map(a=>[r3(a[0]),r3(a[1]),r3(a[2]),r3(a[3]),a[4]||0])};pt.tec=pt.tec||{};
+  pt.nome=$('eNm').value.trim()||pt.nome||'Desenho';pt.tipo='livre';pt.p={tw:r3(tw),th:r3(th),mode,segs:E.segs.map(a=>[r3(a[0]),r3(a[1]),r3(a[2]),r3(a[3]),a[4]||0,a[5]||0])};pt.tec=pt.tec||{};
   const isNew=E.isNew;$('mEd').hidden=true;E=null;
   if(isNew)addPattern(pt);
   else{const i=LIB.findIndex(x=>x.id===pt.id);if(i>=0)LIB[i]=pt;renderLib();renderForm();draw();queueSave(pt)}
@@ -1454,7 +1633,7 @@ function fileBanner(){
   $('lpCon').hidden=conn!=='err'&&conn!=='wait';
   $('lpF').textContent=fileName?'Arquivo: '+fileName:'';
 }
-function lpOpen(v){$('lp').hidden=!v;$('pill').setAttribute('aria-expanded',String(v));if(v)$('lpX').focus()}
+function lpOpen(v){$('lp').hidden=!v;$('pill').setAttribute('aria-expanded',String(v));if(v){hpOpen(false);$('lpX').focus()}}
 $('pill').addEventListener('click',()=>lpOpen($('lp').hidden));
 $('lpX').addEventListener('click',()=>{lpOpen(false);$('pill').focus()});
 document.addEventListener('pointerdown',e=>{if(!$('lp').hidden&&!e.target.closest('#lp,#pill'))lpOpen(false)});
@@ -1532,7 +1711,7 @@ async function boot(){
   let p='prompt';try{p=await h.queryPermission({mode:'readwrite'})}catch(e){}
   if(p==='granted'){conn='ok';await connect();return}
   conn='wait';fileBanner();st('Os padrões mostrados são a última cópia carregada. Clique em qualquer lugar para reconectar ao arquivo.');
-  const once=ev=>{if(ev.target?.closest?.('#fl,#lpSwitch,#lpX'))return;removeEventListener('pointerdown',once,true);removeEventListener('keydown',once,true);connect()};
+  const once=ev=>{if(ev.target?.closest?.('#fl,#lpSwitch,#lpX,#hp,#hpP'))return;removeEventListener('pointerdown',once,true);removeEventListener('keydown',once,true);connect()};
   addEventListener('pointerdown',once,true);addEventListener('keydown',once,true);
 }
 $('optAI').hidden=true;
