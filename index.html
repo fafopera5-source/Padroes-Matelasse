@@ -144,7 +144,7 @@ td:last-child{text-align:right;font-weight:600;color:var(--cl);padding-left:12px
 <div class="lpg hpb"><h4>Atalhos do editor</h4><div class="kb">
 <b>V</b><span>Selecionar</span><b>L</b><span>Linha</span><b>C</b><span>Curva</span><b>F</b><span>Formas</span><b>T</b><span>Cortar trecho</span><b>E</b><span>Apagar linha</span><b>H ou espaço</b><span>Mover a vista</span><b>Roda do mouse</b><span>Zoom</span>
 <b>Ctrl+C / Ctrl+V</b><span>Copiar e colar</span><b>Ctrl+D</b><span>Duplicar</span><b>Ctrl+G</b><span>Agrupar (Shift: desagrupar)</span><b>Ctrl+Z</b><span>Desfazer</span><b>Setas</b><span>Empurrar a seleção</span><b>Shift</b><span>Na forma: quadrado ou círculo perfeito</span><b>Esc</b><span>Cancelar o que está desenhando</span></div></div>
-<p class="lpf" id="appVer">Versão do app: 18/12/2026 10:20</p>
+<p class="lpf" id="appVer">Versão do app: 18/12/2026 11:05</p>
 </div>
 </header>
 
@@ -1483,9 +1483,12 @@ function trimData(p){
 function polyAt(P,cum,t){for(let k=1;k<P.length;k++)if(t<=cum[k]+1e-12){const u=(t-cum[k-1])/((cum[k]-cum[k-1])||1);return[P[k-1][0]+u*(P[k][0]-P[k-1][0]),P[k-1][1]+u*(P[k][1]-P[k-1][1])]}return P[P.length-1]}
 function subPoly(P,cum,L,a,b){
   // pontos de a até b (b pode passar de L em linhas fechadas)
-  const out=[],at=t=>polyAt(P,cum,((t%L)+L)%L);out.push(at(a));
-  const vs=[];for(let k=1;k<P.length-1;k++){for(const off of[0,L])if(cum[k]+off>a+1e-9&&cum[k]+off<b-1e-9)vs.push(cum[k]+off)}
-  vs.sort((x,y)=>x-y).forEach(t=>out.push(at(t)));out.push(at(b));return out;
+  // em linha aberta a posição fica entre 0 e L; em linha fechada ela dá a volta
+  const closed=b>L+1e-9,at=t=>polyAt(P,cum,closed?(t>=L-1e-12&&t<=L+1e-12?L:((t%L)+L)%L):Math.max(0,Math.min(L,t)));
+  const out=[at(a)],vs=[];
+  for(let k=0;k<P.length;k++)for(const off of closed?[0,L]:[0]){const t=cum[k]+off;if(t>a+1e-9&&t<b-1e-9)vs.push(t)}
+  [...new Set(vs)].sort((x,y)=>x-y).forEach(t=>out.push(at(t)));out.push(at(b));
+  return out.filter((q,i)=>i===0||Math.hypot(q[0]-out[i-1][0],q[1]-out[i-1][1])>1e-6);
 }
 function trimPiece(p){const d=trimData(p);return d?subPoly(d.P,d.cum,d.L,d.a,d.b):null}
 function trimAt(p){
